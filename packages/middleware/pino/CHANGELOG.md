@@ -1,5 +1,17 @@
 # @lspeasy/middleware-pino
 
+## 11.0.0
+
+### Major Changes
+
+- 9049cbd: Require Node.js 22 or later for core, client, server, and the Pino middleware (which now peers on the new core major). Core now declares type-fest 6, which its published TypeScript declarations import, so consumers no longer depend on a missing or incompatible hoisted copy. If you still use Node.js 20, remain on the previous major versions.
+
+### Patch Changes
+
+- Updated dependencies [9049cbd]
+- Updated dependencies
+  - @lspeasy/core@4.0.0
+
 ## 10.0.1
 
 ### Patch Changes

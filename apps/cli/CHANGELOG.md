@@ -1,5 +1,15 @@
 # @lspeasy/cli
 
+## 1.1.4
+
+### Patch Changes
+
+- Updated dependencies [9049cbd]
+- Updated dependencies
+  - @lspeasy/core@4.0.0
+  - @lspeasy/client@4.0.0
+  - @lsproxy/proxy@1.3.6
+
 ## 1.1.3
 
 ### Patch Changes
