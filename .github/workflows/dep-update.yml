@@ -12,6 +12,9 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
 
@@ -21,48 +24,64 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Update dependencies
         # Packages held on TypeScript 6 (typedoc does not support 7) must survive `update --latest`
         run: |
-          git ls-files '*package.json' | while read -r f; do
-            jq -e '(.devDependencies.typescript // "") | startswith("^6")' "$f" > /dev/null && dirname "$f"
-          done > "$RUNNER_TEMP/ts6-dirs" || true
-          pnpm update --latest -r
-          while read -r d; do
-            if [ "$d" = "." ]; then pnpm add -D -w 'typescript@^6.0.3'; else pnpm --filter "./$d" add -D 'typescript@^6.0.3'; fi
-          done < "$RUNNER_TEMP/ts6-dirs"
+          git ls-files -- package.json ':(glob)**/package.json' | while IFS= read -r f; do
+            range=$(jq -r '.devDependencies.typescript // ""' "$f")
+            if [[ "$range" == '^6'* ]]; then
+              printf '%s\t%s\n' "$f" "$range"
+            fi
+          done > "$RUNNER_TEMP/ts6-ranges"
+          # Keep the type-fest major bounded by core's supported Node version.
+          type_fest_range=$(jq -er '.dependencies["type-fest"]' packages/core/package.json)
+          pnpm update --latest -r '!type-fest'
+          jq -e --arg range "$type_fest_range" '.dependencies["type-fest"] == $range' packages/core/package.json > /dev/null
+          while IFS=$'\t' read -r f range; do
+            if [ "$f" = "package.json" ]; then
+              pnpm add -D -w "typescript@$range"
+            else
+              pnpm --filter "./$(dirname "$f")" add -D "typescript@$range"
+            fi
+            jq -e --arg range "$range" '.devDependencies.typescript == $range' "$f" > /dev/null
+          done < "$RUNNER_TEMP/ts6-ranges"
 
       - name: Check for changes
         id: changes
         run: |
-          if git diff --quiet package.json pnpm-lock.yaml packages/*/package.json apps/*/package.json 2>/dev/null; then
+          changed_files=$(git diff --name-only -- pnpm-lock.yaml package.json ':(glob)**/package.json')
+          if [ -z "$changed_files" ]; then
             echo "changed=false" >> $GITHUB_OUTPUT
           else
             echo "changed=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Type check
-        if: steps.changes.outputs.changed == 'true'
-        run: pnpm run type-check
-        continue-on-error: true
-        id: typecheck
-
+      # Match CI: workspace packages need built declarations before type-checking.
       - name: Build
         if: steps.changes.outputs.changed == 'true'
         run: pnpm run build
-        continue-on-error: true
         id: build
 
+      - name: Type check
+        if: steps.changes.outputs.changed == 'true' && steps.build.outcome == 'success'
+        run: pnpm run type-check
+        id: typecheck
+
+      - name: Test packed consumers
+        if: steps.changes.outputs.changed == 'true' && steps.typecheck.outcome == 'success'
+        run: pnpm run test:packed-consumers
+        id: packed
+
       - name: Generate changeset
-        if: steps.changes.outputs.changed == 'true' && steps.typecheck.outcome == 'success' && steps.build.outcome == 'success'
+        if: steps.changes.outputs.changed == 'true' && steps.typecheck.outcome == 'success' && steps.build.outcome == 'success' && steps.packed.outcome == 'success'
         run: |
-          pkgs=$(git diff --name-only -- '*package.json' | while read -r f; do jq -r 'select(.private != true and .name != null) | .name' "$f"; done | sort -u)
+          pkgs=$(git diff --name-only -- package.json ':(glob)**/package.json' | while IFS= read -r f; do jq -r 'select(.private != true and .name != null) | .name' "$f"; done | sort -u)
           if [ -n "$pkgs" ]; then
             {
               echo '---'
@@ -74,17 +93,18 @@ jobs:
           fi
 
       - name: Create PR
-        if: steps.changes.outputs.changed == 'true' && steps.build.outcome == 'success'
+        if: steps.changes.outputs.changed == 'true' && steps.build.outcome == 'success' && steps.typecheck.outcome == 'success' && steps.packed.outcome == 'success'
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: 'chore(deps): update dependencies to latest'
           title: 'chore(deps): update dependencies to latest'
           body: |
-            Automated weekly dependency update via `pnpm update --latest -r`.
+            Automated daily dependency update; retains the type-fest range for the supported Node version.
 
-            - Type-check: ${{ steps.typecheck.outcome == 'success' && '✅ passed' || '⚠️ failed (pre-existing TS2536 — expected)' }}
+            - Type-check: ✅ passed
             - Build: ✅ passed
+            - Packed consumers: ✅ passed
 
             Auto-generated by the Dependency Update workflow.
           branch: chore/deps-update
@@ -92,8 +112,9 @@ jobs:
           labels: dependencies
 
       - name: Report failure
-        if: steps.changes.outputs.changed == 'true' && steps.build.outcome == 'failure'
+        if: failure() && steps.changes.outputs.changed == 'true' && (steps.build.outcome == 'failure' || steps.typecheck.outcome == 'failure' || steps.packed.outcome == 'failure')
         run: |
-          echo "::warning::Dependency update failed verification"
+          echo "::error::Dependency update failed verification; no PR created"
           echo "Type-check: ${{ steps.typecheck.outcome }}"
           echo "Build: ${{ steps.build.outcome }}"
+          echo "Packed consumers: ${{ steps.packed.outcome }}"

@@ -1,0 +1,17 @@
+import type { ClientRequests, ServerHandlers } from '@lspeasy/core';
+
+declare const requests: ClientRequests<{ hoverProvider: true }>;
+declare const handlers: ServerHandlers<{ hoverProvider: true }>;
+
+requests.textDocument.hover({
+  textDocument: { uri: 'file:///test.ts' },
+  position: { line: 0, character: 0 }
+});
+
+handlers.textDocument.onHover(async (params) => ({ contents: params.textDocument.uri }));
+
+// @ts-expect-error Hover requires a position.
+requests.textDocument.hover({ textDocument: { uri: 'file:///test.ts' } });
+
+// @ts-expect-error No completion capability was declared.
+requests.textDocument.completion;
