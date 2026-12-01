@@ -1,6 +1,6 @@
 {
   "name": "@lspeasy/core",
-  "version": "3.0.2",
+  "version": "4.0.0",
   "description": "Core types, transports, and utilities for LSP SDK",
   "private": false,
   "keywords": [

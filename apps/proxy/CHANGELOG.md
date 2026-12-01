@@ -1,5 +1,16 @@
 # @lsproxy/proxy
 
+## 1.3.6
+
+### Patch Changes
+
+- Updated dependencies [9049cbd]
+- Updated dependencies
+  - @lspeasy/core@4.0.0
+  - @lspeasy/client@4.0.0
+  - @lspeasy/server@5.0.0
+  - @lsproxy/polyfill@0.4.5
+
 ## 1.3.5
 
 ### Patch Changes
