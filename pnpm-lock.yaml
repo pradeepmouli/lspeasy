@@ -47,9 +47,6 @@ importers:
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
-      type-fest:
-        specifier: ^6.0.3
-        version: 6.0.3
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -186,6 +183,9 @@ importers:
 
   packages/core:
     dependencies:
+      type-fest:
+        specifier: ^6.0.3
+        version: 6.0.3
       ws:
         specifier: ^8.20.1
         version: 8.21.1

@@ -17,5 +17,5 @@ pnpm add @lspeasy/core @lspeasy/server @lspeasy/client
 
 ## Requirements
 
-- Node.js >= 20
+- Node.js >= 22
 - pnpm >= 10 (for contributing)
