@@ -1,0 +1,38 @@
+import type { LSPClient } from '@lspeasy/client';
+import type {
+  LSPRequestMethod, ParamsForRequest, ResultForRequest, ServerCapabilities
+} from '@lspeasy/core';
+import type { LSPServer } from '@lspeasy/server';
+
+declare const client: LSPClient;
+declare const server: LSPServer<ServerCapabilities>;
+
+function request<M extends LSPRequestMethod<'clientToServer'>>(
+  method: M,
+  params: ParamsForRequest<M>
+) {
+  return client.sendRequest(method, params);
+}
+
+request('textDocument/hover', {
+  textDocument: { uri: 'file:///test.ts' },
+  position: { line: 0, character: 0 }
+});
+
+// @ts-expect-error Hover requires a position.
+request('textDocument/hover', { textDocument: { uri: 'file:///test.ts' } });
+
+function register<M extends LSPRequestMethod>(
+  method: M,
+  handler: (params: ParamsForRequest<M>) => Promise<ResultForRequest<M>>
+) {
+  return server.onRequest(method, handler);
+}
+
+register('textDocument/hover', async (params) => ({ contents: params.textDocument.uri }));
+
+// Match Rune's adapter: register a dynamically selected method on a server
+// parameterized by the full (not a literal subset of) capability interface.
+export function createRequestRegistrar(method: string, handler: (...args: any[]) => any) {
+  return server.onRequest(method as any, async (params: any, token: any) => handler(params, token));
+}

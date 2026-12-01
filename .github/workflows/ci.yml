@@ -58,6 +58,9 @@ jobs:
       - name: Type check
         run: pnpm run type-check
 
+      - name: Test packed consumers
+        run: pnpm run test:packed-consumers
+
       - name: Lint
         run: pnpm run lint
 

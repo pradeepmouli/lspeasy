@@ -43,7 +43,7 @@ pnpm add @lspeasy/server @lspeasy/core
 pnpm add @lspeasy/client @lspeasy/core
 ```
 
-Requires **Node.js ≥ 20**. For WebSocket **server** mode or Node < 22.4, also install `ws` (optional peer): `pnpm add ws`.
+Requires **Node.js ≥ 22**. For WebSocket **server** mode or Node < 22.4, also install `ws` (optional peer): `pnpm add ws`.
 
 ## Quick Start
 
