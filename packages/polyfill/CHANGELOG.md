@@ -1,5 +1,14 @@
 # @lsproxy/polyfill
 
+## 0.4.5
+
+### Patch Changes
+
+- Updated dependencies [9049cbd]
+- Updated dependencies
+  - @lspeasy/core@4.0.0
+  - @lspeasy/client@4.0.0
+
 ## 0.4.4
 
 ### Patch Changes
