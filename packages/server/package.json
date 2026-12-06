@@ -1,6 +1,6 @@
 {
   "name": "@lspeasy/server",
-  "version": "4.2.5",
+  "version": "5.0.0",
   "description": "Build LSP language servers with a simple, fully-typed API",
   "private": false,
   "keywords": [
@@ -51,7 +51,7 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "vscode-languageserver-protocol": "^3.18.6"
+    "vscode-languageserver-protocol": "^3.18.7"
   },
   "engines": {
     "node": ">=22.0.0"
