@@ -62,7 +62,7 @@
     "docs:build": "pnpm --filter @lspeasy/docs build"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.1",
+    "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.0.3",
     "@lspeasy/core": "workspace:*",
     "@types/node": "^26.6.11",
