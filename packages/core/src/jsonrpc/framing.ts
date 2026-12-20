@@ -51,6 +51,16 @@ export function parseHeaders(
   return null; // Incomplete headers
 }
 
+/** The frame boundary is known even though its body could not be decoded. */
+export class InvalidMessageBodyError extends Error {
+  constructor(
+    message: string,
+    readonly bytesRead: number
+  ) {
+    super(message);
+  }
+}
+
 /**
  * Parses a single framed JSON-RPC 2.0 message from a raw byte buffer.
  *
@@ -99,16 +109,19 @@ export function parseMessage(buffer: Buffer): { message: Message; bytesRead: num
   const bodyBuffer = buffer.subarray(bodyStart, totalLength);
   const bodyStr = bodyBuffer.toString('utf8');
 
-  let message: Message;
-  try {
-    message = JSON.parse(bodyStr) as Message;
-  } catch (error) {
-    throw new Error(
-      `Failed to parse JSON-RPC message: ${error instanceof Error ? error.message : String(error)}`
-    );
-  }
+  return { message: decodeBody(bodyStr, contentLengthStr, totalLength), bytesRead: totalLength };
+}
 
-  return { message, bytesRead: totalLength };
+function decodeBody(body: string, lengthHeader: string, bytesRead: number): Message {
+  try {
+    return JSON.parse(body) as Message;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const message = `Failed to parse JSON-RPC message: ${reason}`;
+    // parseInt also accepts numeric prefixes. Only recover at an unambiguous length.
+    if (!/^\d+$/.test(lengthHeader)) throw new Error(message);
+    throw new InvalidMessageBodyError(message, bytesRead);
+  }
 }
 
 /**

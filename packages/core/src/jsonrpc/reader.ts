@@ -5,7 +5,7 @@
 
 import { EventEmitter } from 'node:events';
 import type { Readable } from 'node:stream';
-import { parseMessage } from './framing.js';
+import { InvalidMessageBodyError, parseMessage } from './framing.js';
 
 /**
  * MessageReader reads JSON-RPC messages from a stream
@@ -62,8 +62,9 @@ export class MessageReader extends EventEmitter {
    */
   private parseMessages(): void {
     while (this.buffer.length > 0 && !this.closed) {
+      let result;
       try {
-        const result = parseMessage(this.buffer);
+        result = parseMessage(this.buffer);
 
         if (!result) {
           // Incomplete message, wait for more data
@@ -78,10 +79,12 @@ export class MessageReader extends EventEmitter {
         // Remove parsed bytes from buffer
         this.buffer = this.buffer.subarray(bytesRead);
       } catch (error) {
+        // A malformed header has no reliable boundary. Never scan for one in the body.
+        this.buffer =
+          !result && error instanceof InvalidMessageBodyError
+            ? this.buffer.subarray(error.bytesRead)
+            : Buffer.alloc(0);
         this.emit('error', error instanceof Error ? error : new Error(String(error)));
-        // Clear buffer on parse error
-        this.buffer = Buffer.alloc(0);
-        break;
       }
     }
   }
