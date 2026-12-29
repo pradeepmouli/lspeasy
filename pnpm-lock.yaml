@@ -27,8 +27,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       camelcase:
-        specifier: ^10.0.0
-        version: 10.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
       lint-staged:
         specifier: ^17.7.0
         version: 17.7.0
@@ -167,8 +167,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       camelcase:
-        specifier: ^10.0.0
-        version: 10.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -233,8 +233,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       camelcase:
-        specifier: ^10.0.0
-        version: 10.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -1513,8 +1513,8 @@ packages:
     resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
     engines: {node: '>=20.19.0'}
 
-  camelcase@10.0.0:
-    resolution: {integrity: sha512-p1wew5BGDCONz/5R+xHF6ByqXQM2V+5r4e+FdlFUeROawuMPimdDOFLw5k2QSqp1rm5h2QAglToqJyvnsl3ArQ==}
+  camelcase@10.0.1:
+    resolution: {integrity: sha512-r31wxbKfTXB6P6tNU/Pi95jt4w7uNFuL6HdOu8irqMgkFwbTikKMAyM3TNjEU2rTW5pMMSUuD5qFiyy7Ij+mSg==}
     engines: {node: '>=22'}
 
   ccount@2.0.1:
@@ -3236,7 +3236,7 @@ snapshots:
 
   cac@7.1.1: {}
 
-  camelcase@10.0.0: {}
+  camelcase@10.0.1: {}
 
   ccount@2.0.1: {}
 
