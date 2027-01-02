@@ -64,7 +64,7 @@ handlers for capabilities the server never advertised.
 **Do NOT use when:**
 - You want to log a server-side error without sending an error to the client — throw a plain `Error` and handle it via `server.onError()` instead.
 
-API surface: 4 classes, 27 types, 1 enums, 2 constants
+API surface: 4 classes, 29 types, 2 enums, 2 constants
 
 ## NEVER
 
@@ -83,7 +83,7 @@ API surface: 4 classes, 27 types, 1 enums, 2 constants
 
 **Key classes:** `MessageDispatcher` (Routes incoming JSON-RPC requests and notifications to their registered handlers), `PartialResultSender` (Emits typed `$/progress` partial-result batches from server-side request handlers), `ResponseError` (An `Error` subclass that maps to a JSON-RPC 2), `ConsoleLogger` (Logger implementation that writes to the process console with level filtering)
 
-*34 exports total — see references/ for full API.*
+*37 exports total — see references/ for full API.*
 
 ## References
 

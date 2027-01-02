@@ -12,13 +12,13 @@ Validates outgoing client requests and notifications against the server's
 declared capabilities.
 
 ```ts
-constructor(capabilities: Partial<ServerCapabilities>, logger: Logger, strict: boolean): CapabilityGuard
+constructor(capabilities: ServerCapabilities, logger: Logger, strict: boolean): CapabilityGuard
 ```
 
 **Methods:**
 - `canSendRequest(method: string): boolean` — Returns `true` if the server capability for `method` is declared.
 - `canSendNotification(method: string): boolean` — Returns `true` if the server capability for `method` is declared.
-- `getServerCapabilities(): Partial<ServerCapabilities>` — Returns a defensive copy of the server capabilities this guard was built from.
+- `getServerCapabilities(): ServerCapabilities` — Returns a defensive copy of the server capabilities this guard was built from.
 
 ### ClientCapabilityGuard
 
@@ -26,12 +26,12 @@ Validates that server-to-client handler registrations are backed by
 client capabilities declared in the `initialize` request.
 
 ```ts
-constructor(capabilities: Partial<ClientCapabilities>, logger: Logger, strict: boolean): ClientCapabilityGuard
+constructor(capabilities: ClientCapabilities, logger: Logger, strict: boolean): ClientCapabilityGuard
 ```
 
 **Methods:**
 - `canRegisterHandler(method: string): boolean` — Returns `true` if the client has declared the capability required to handle `method`.
-- `getClientCapabilities(): Partial<ClientCapabilities>` — Returns a defensive copy of the client capabilities this guard was built from.
+- `getClientCapabilities(): ClientCapabilities` — Returns a defensive copy of the client capabilities this guard was built from.
 
 ### ConnectionHealthTracker
 
@@ -49,10 +49,6 @@ constructor(): ConnectionHealthTracker
 - `setHeartbeat(status: HeartbeatStatus): void` — Updates the heartbeat subsection of the current health snapshot.
 - `onStateChange(handler: (event: StateChangeEvent) => void): () => void` — Subscribes to connection state transitions.
 - `onHealthChange(handler: (health: ConnectionHealth) => void): () => void` — Subscribes to health snapshot updates.
-- `on<K>(event: K, listener: Listener<HealthEventMap, K>): Disposable` — Register a listener and receive a disposable to unregister it.
-- `once<K>(event: K, listener: Listener<HealthEventMap, K>): Disposable` — Register a one-time listener that automatically unregisters after first emission.
-- `emit<K>(event: K, args: HealthEventMap[K]): void` — Emit an event to all registered listeners in registration order.
-- `dispose(): void` — Dispose all listeners and prevent further registrations.
 
 ### HeartbeatMonitor
 
@@ -89,7 +85,7 @@ Typed LSP client that connects to a language server, manages the LSP
 handshake, and exposes capability-aware request namespaces.
 
 ```ts
-type LSPClient = BaseLSPClient<ClientCaps> & Client<ClientCaps, ServerCapabilities>
+type LSPClient = BaseLSPClient<ClientCaps> & Transport<ClientCaps, Transport>
 ```
 
 ### InitializeResult
@@ -109,7 +105,7 @@ Namespace for sending notebook-document lifecycle notifications to a server.
 Result returned by partial-result enabled requests.
 
 ```ts
-type PartialRequestResult = PartialRequestOutcome<TPartial, TResult>
+type PartialRequestResult = Transport<TPartial, TResult>
 ```
 
 ### ConnectionHealth
@@ -128,15 +124,9 @@ Subscribe via `LSPClient.onConnectionStateChange()`.
 
 ### Transport
 
-Pluggable communication layer for JSON-RPC message exchange.
-
-### Logger
-
-Structured logging interface used throughout lspeasy.
-
-### Disposable
-
-Represents a resource that can be explicitly released.
+```ts
+type Transport = any
+```
 
 ### ConnectionState
 
@@ -147,22 +137,12 @@ Lifecycle state of an `LSPClient` connection.
 - `Disconnecting` = `"disconnecting"` — 
 - `Disconnected` = `"disconnected"` — 
 
-### LogLevel
-
-Numeric severity levels for filtering log output.
-
-- `Error` = `0` — 
-- `Warn` = `1` — 
-- `Info` = `2` — 
-- `Debug` = `3` — 
-- `Trace` = `4` — 
-
 ### LSPClient
 
 Constructs an LSPClient instance.
 
 ```ts
-let LSPClient: (options?: ClientOptions<ClientCaps>) => LSPClient<ClientCaps>
+let LSPClient: (options?: ClientOptions<ClientCaps>) => any
 ```
 
 ---
@@ -2617,6 +2597,10 @@ Mapped type of all available LSP notification methods and their handler signatur
 type AvailableNotifications = Simplify<RemoveNever<{ [Namespace in KeyAsString<LSPNotification> as CamelCase<Namespace>]: RemoveNeverFromNamespace<{ [Method in keyof Notifications[Namespace] as CamelCase<StripNamespaceSuffix<Namespace & string, Method & string>>]: IsServerCapabilityEnabled<ServerCaps, Notifications[Namespace][Method]> extends true ? Notifications[Namespace][Method] : never }> }>>
 ```
 
+### Transport
+
+Pluggable communication layer for JSON-RPC message exchange.
+
 ### CancellationToken
 
 Singleton token that is never cancelled
@@ -2624,6 +2608,10 @@ Singleton token that is never cancelled
 ### CancellationToken
 
 Read-only handle for observing cancellation state.
+
+### Logger
+
+Structured logging interface used throughout lspeasy.
 
 ### ServerCapabilities
 
@@ -2700,6 +2688,16 @@ Lifecycle state of an `LSPServer` instance.
 - `Initialized` = `"initialized"` — 
 - `ShuttingDown` = `"shutting_down"` — 
 - `Shutdown` = `"shutdown"` — 
+
+### LogLevel
+
+Numeric severity levels for filtering log output.
+
+- `Error` = `0` — 
+- `Warn` = `1` — 
+- `Info` = `2` — 
+- `Debug` = `3` — 
+- `Trace` = `4` — 
 
 ### LSPServer
 

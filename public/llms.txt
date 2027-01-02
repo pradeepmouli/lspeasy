@@ -32,11 +32,8 @@ handshake, and exposes capability-aware request namespaces.
 - `HeartbeatStatus`: Snapshot of the current heartbeat monitoring status.
 - `StateChangeEvent`: Payload emitted when the connection state changes.
 Subscribe via `LSPClient.onConnectionStateChange()`.
-- `Transport`: Pluggable communication layer for JSON-RPC message exchange.
-- `Logger`: Structured logging interface used throughout lspeasy.
-- `Disposable`: Represents a resource that can be explicitly released.
+- `Transport`
 - `ConnectionState`: Lifecycle state of an `LSPClient` connection.
-- `LogLevel`: Numeric severity levels for filtering log output.
 
 ## @lspeasy/core
 
@@ -367,8 +364,10 @@ capability-aware namespaces, and pluggable middleware.
 - `Server`: Combined Server type with handlers and send methods
 - `AvailableRequests`: Mapped type of all available LSP request methods and their handler signatures
 - `AvailableNotifications`: Mapped type of all available LSP notification methods and their handler signatures
+- `Transport`: Pluggable communication layer for JSON-RPC message exchange.
 - `CancellationToken`: Singleton token that is never cancelled
 - `CancellationToken`: Read-only handle for observing cancellation state.
+- `Logger`: Structured logging interface used throughout lspeasy.
 - `ServerCapabilities`
 - `ClientCapabilities`
 - `InitializeParams`
@@ -386,3 +385,4 @@ capability-aware namespaces, and pluggable middleware.
 - `ResultForRequest`: Infer request result from method name
 - `ParamsForNotification`: Infer notification parameters from method name
 - `ServerState`: Lifecycle state of an `LSPServer` instance.
+- `LogLevel`: Numeric severity levels for filtering log output.
