@@ -122,7 +122,7 @@
   },
   "devDependencies": {
     "@types/ws": "^8.18.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=22.0.0"

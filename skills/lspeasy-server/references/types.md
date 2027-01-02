@@ -62,6 +62,11 @@ Mapped type of all available LSP notification methods and their handler signatur
 Simplify<RemoveNever<{ [Namespace in KeyAsString<LSPNotification> as CamelCase<Namespace>]: RemoveNeverFromNamespace<{ [Method in keyof Notifications[Namespace] as CamelCase<StripNamespaceSuffix<Namespace & string, Method & string>>]: IsServerCapabilityEnabled<ServerCaps, Notifications[Namespace][Method]> extends true ? Notifications[Namespace][Method] : never }> }>>
 ```
 
+## Transport
+
+### `Transport`
+Pluggable communication layer for JSON-RPC message exchange.
+
 ## cancellation.d
 
 ### `CancellationToken`
@@ -81,6 +86,19 @@ Lifecycle state of an `LSPServer` instance.
 - `Initialized` = `"initialized"`
 - `ShuttingDown` = `"shutting_down"`
 - `Shutdown` = `"shutdown"`
+
+## Logging
+
+### `Logger`
+Structured logging interface used throughout lspeasy.
+
+### `LogLevel`
+Numeric severity levels for filtering log output.
+- `Error` = `0`
+- `Warn` = `1`
+- `Info` = `2`
+- `Debug` = `3`
+- `Trace` = `4`
 
 ## types.d
 
